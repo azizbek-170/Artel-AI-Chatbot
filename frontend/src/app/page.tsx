@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight, BookOpen, Headset, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, BookOpen, Headset, ShieldCheck } from "lucide-react";
 import { ProductCatalog } from "@/features/catalog/product-catalog";
 import { SiteHeader } from "@/features/catalog/site-header";
 import { ChatWorkspace } from "@/features/chat/chat-workspace";
@@ -13,25 +13,35 @@ const supportLinks = [
 export default function Home() {
   return (
     <>
-      {/* Product stage, brand palette, Bricolage Grotesque and Figtree, split nav,
-          arrow buttons, brand band, type-led close, columns footer, picture-develops. */}
       <SiteHeader />
       <main id="top" tabIndex={-1}>
-        <section className="hero hero--product" data-enter="" aria-labelledby="hero-title">
-          <div className="wrap hero__in">
-            <div className="hero-text">
-              <div className="hero__head">
-                <h1 id="hero-title">Uy uchun <span>maishiy texnika</span></h1>
-                <div className="hero-intro">
-                  <p className="hero__lead">Oshxona, mehmonxona va uy parvarishi uchun 6 brendning qurilmalari bir katalogda.</p>
-                  <a href="#katalog" className="btn btn--primary">Katalogni ko‘rish <ArrowDown size={18} aria-hidden="true" /></a>
-                </div>
-              </div>
-              <picture className="hero__stage" data-moment="picture-develops">
-                <source media="(max-width: 600px)" srcSet="/media/home-mobile.webp" />
-                <Image src="/media/home.webp" alt="Maishiy texnika joylashgan yorug‘ oshxona" width={1920} height={742} unoptimized loading="eager" fetchPriority="high" data-source="illustration" data-subject="oshxonadagi maishiy texnika" />
-              </picture>
-            </div>
+        <section className="hero cityline" id="hero" aria-labelledby="hero-title">
+          <h1 id="hero-title" className="sr-only">
+            Artel maishiy texnika katalogi: Manchester City hamkorligidagi CITY LINE televizorlari
+          </h1>
+          <picture className="cityline__bg">
+            <source media="(max-width: 700px)" srcSet="/media/hero/stadium-mobile.webp" />
+            <Image src="/media/hero/stadium-desktop.webp" alt="" width={1920} height={1080} unoptimized priority fetchPriority="high" />
+          </picture>
+          <div className="cityline__tech">
+            <Image src="/media/hero/dolby.svg" alt="Dolby Vision Atmos" width={175} height={65} unoptimized />
+            <Image src="/media/hero/miniled.svg" alt="MINI LED texnologiyasi" width={338} height={64} unoptimized />
+            <Image src="/media/hero/qled.svg" alt="QLED" width={174} height={61} unoptimized />
+          </div>
+          <Image className="cityline__tv" src="/media/hero/cityline-tv.webp" alt="Manchester City futbolchilari tushirilgan Artel CITY LINE televizori" width={1110} height={650} unoptimized priority />
+          <div className="cityline__brands">
+          <div className="cityline__line">
+            <Image src="/media/hero/cityline.svg" alt="CITY LINE" width={348} height={192} unoptimized />
+            <p>Partnership product</p>
+          </div>
+          <div className="cityline__partner">
+            <Image src="/media/hero/manchester-artel.svg" alt="Manchester City va Artel" width={441} height={165} unoptimized />
+            <p>Manchester City futbol klubining rasmiy mintaqaviy hamkori</p>
+          </div>
+          </div>
+          <div className="cityline__actions">
+            <a href="https://artelelectronics.com/" className="cityline-btn cityline-btn--dark">Batafsil</a>
+            <a href="#katalog" className="cityline-btn cityline-btn--mint">Texnika tanlash</a>
           </div>
         </section>
         <ProductCatalog />
@@ -57,7 +67,7 @@ export default function Home() {
           </div>
           <div className="footer-bottom">
             <span>Codify · O‘quv loyihasi</span>
-            <a href="https://artelelectronics.com/uz/about-company">Mahsulot rasmlari va brend belgilari Artel Electronics va Samsung kataloglaridan.</a>
+            <a href="https://artelelectronics.com/uz/about-company">Rasmlar va brend belgilari Artel Electronics (artelelectronics.com) va Samsung kataloglaridan.</a>
           </div>
           <ChatWorkspace />
         </div>
