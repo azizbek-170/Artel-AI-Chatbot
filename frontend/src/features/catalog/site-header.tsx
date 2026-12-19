@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, Menu, Phone, Search, X } from "lucide-react";
+import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
@@ -59,9 +59,6 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="header-actions">
-          <a className="header-phone" href="tel:+998781488888">
-            <Phone size={18} aria-hidden="true" /> +998 (78) 148-88-88
-          </a>
           <a href="#catalog-search" className="icon-control header-search" aria-label="Mahsulot qidirish"
             onClick={() => {
               setMenuOpen(false);

@@ -36,9 +36,6 @@ html[data-buttons="arrow"] .btn:has(> svg)::after { display: none; }
 .site-header[data-solid="false"] :focus-visible { outline-color: #fff; }
 .mark-light, .site-header[data-solid="false"] .mark-dark { display: none; }
 .site-header[data-solid="false"] .mark-light { display: block; }
-.header-phone { display: none; align-items: center; gap: 8px; min-height: 44px; padding-inline: 8px; margin-right: 8px; font-weight: 600; white-space: nowrap; }
-.header-phone:hover { text-decoration: underline; }
-@media (min-width: 1400px) { .header-phone { display: inline-flex; } }
 .header-inner { height: var(--nav); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-5); }
 .site-mark { display: flex; align-items: center; width: fit-content; min-height: 44px; }
 .site-mark img { width: 76px; height: auto; }
@@ -52,23 +49,26 @@ html[data-buttons="arrow"] .btn:has(> svg)::after { display: none; }
 .shop-link { font-size: inherit; }
 .mobile-menu { display: none; }
 
-/* Hero: full-bleed CITY LINE banner, layered like the official Artel site. */
-main > .cityline.hero { position: relative; isolation: isolate; height: 100vh; height: 100svh; min-height: 640px; padding: 0; overflow: hidden; display: block; color: #fff; background: #06101f; --hx: clamp(32px, 4.5vw, 96px); }
+/* Hero: full-bleed CITY LINE banner, layered and scaled like the official Artel site
+   (sizes follow the viewport width between 1280 and 1920). */
+main > .cityline.hero { position: relative; isolation: isolate; height: 100vh; height: 100svh; min-height: 640px; padding: 0; overflow: hidden; display: block; color: #fff; background: #06101f;
+  --hl: clamp(32px, calc(17.8vw - 210px), 260px); --bw: 293px; }
 .cityline__bg, .cityline__bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 70%; z-index: -2; }
 .cityline p { margin: 0; }
 .cityline__brands { display: contents; }
-.cityline__tech { position: absolute; z-index: 1; top: calc(var(--nav) + 6px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: clamp(20px, 2.6vw, 44px); width: max-content; max-width: calc(100% - 2 * var(--gut)); }
-.cityline__tech img { height: clamp(36px, 6.6svh, 60px); width: auto; flex: none; }
+.cityline__tech { position: absolute; z-index: 1; top: calc(var(--nav) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: clamp(20px, 2.6vw, 44px); width: max-content; max-width: calc(100% - 2 * var(--gut)); }
+.cityline__tech img { height: clamp(36px, min(calc(.86vw + 47px), 7svh), 66px); width: auto; flex: none; }
 .cityline__tech img + img { padding-left: clamp(20px, 2.6vw, 44px); border-left: 1px solid #ffffff59; box-sizing: content-box; }
-.cityline__tv { position: absolute; z-index: 0; left: 49%; bottom: 8svh; transform: translateX(-50%); width: min(55vw, 88svh); height: auto; pointer-events: none; }
-.cityline__line { position: absolute; z-index: 1; left: var(--hx); bottom: calc(23svh + 76px); width: clamp(150px, 14vw, 210px); text-align: center; }
-.cityline__line img { width: 100%; height: auto; }
+.cityline__tv { position: absolute; z-index: 0; left: 49%; bottom: 9.5svh; transform: translateX(-50%); width: min(55vw, 112svh); height: auto; pointer-events: none; }
+.cityline__line, .cityline__partner { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .cityline__line p, .cityline__partner p { font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
-.cityline__line p { margin-top: 14px; font-size: clamp(11px, .9vw, 13px); }
-.cityline__partner { position: absolute; z-index: 1; right: var(--hx); bottom: 27svh; width: clamp(210px, 18vw, 270px); text-align: center; }
+.cityline__line { position: absolute; z-index: 1; left: var(--hl); width: var(--bw); bottom: calc(23.5svh + 56px + clamp(30px, 2.4vw, 48px)); }
+.cityline__line img { width: clamp(150px, calc(32.26vw - 264px), 380px); height: auto; }
+.cityline__line p { margin-top: clamp(10px, calc(1.6vw - 9px), 26px); font-size: clamp(11px, calc(2.37vw - 20px), 26px); white-space: nowrap; }
+.cityline__partner { position: absolute; z-index: 1; right: calc(2.58vw + 56px); bottom: 29.5svh; width: clamp(210px, calc(40.86vw - 338px), 460px); }
 .cityline__partner img { width: 100%; height: auto; }
-.cityline__partner p { margin-top: 14px; font-size: clamp(10px, .85vw, 12.5px); line-height: 1.35; }
-.cityline__actions { position: absolute; z-index: 1; left: var(--hx); bottom: 23svh; display: flex; gap: 12px; }
+.cityline__partner p { margin-top: clamp(10px, calc(1.6vw - 9px), 26px); font-size: clamp(10px, calc(2.04vw - 17px), 23px); line-height: 1.3; }
+.cityline__actions { position: absolute; z-index: 1; left: var(--hl); width: var(--bw); bottom: 23.5svh; display: flex; justify-content: center; gap: 12px; }
 .cityline-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 30px; border-radius: 999px; font-size: 16px; font-weight: 650; white-space: nowrap; transition: background-color .18s var(--ease), transform .18s var(--ease); }
 .cityline-btn--dark { color: #fff; background: #1c2724e6; }
 .cityline-btn--dark:hover { background: #121a17; }
@@ -139,6 +139,7 @@ footer.site-footer.closing { height: auto; min-height: 0; background: var(--p-in
   .cityline__brands { display: flex; order: 2; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: 560px; margin-top: clamp(14px, 3svh, 28px); }
   .cityline__line, .cityline__partner { position: static; }
   .cityline__line { width: clamp(120px, 27vw, 190px); }
+  .cityline__line img { width: 100%; }
   .cityline__partner { width: clamp(165px, 38vw, 260px); }
   .cityline__line p { font-size: 10px; margin-top: 8px; }
   .cityline__partner p { font-size: 9px; margin-top: 8px; }
