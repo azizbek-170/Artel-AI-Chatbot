@@ -68,3 +68,21 @@ Chatda ikki ovozli rejim bor. Ikkalasi ham brauzerda ishlaydi, backend o‘zgarm
 | [use-voice.ts](frontend/src/features/speech/use-voice.ts) | Holat mashinasini React’ga ulaydi. |
 
 Testlar: `cd frontend && npm test`.
+
+## Telegram bot
+
+Bot shu FAQ xizmatidan foydalanadi: matnli xabarga matn, ovozli xabarga avval matn, keyin ovozli javob qaytaradi. Suhbat tarixi oxirgi 10 ta savol-javob bilan SQLite’da saqlanadi, `/reset` uni tozalaydi.
+
+1. `.env`ga `TELEGRAM_BOT_TOKEN` qiymatini yozing. Mini App tugmasi kerak bo‘lsa, `TELEGRAM_MINI_APP_URL` (faqat HTTPS) ham qo‘shing.
+2. PATH’da Node.js va FFmpeg bo‘lishi kerak. Ovoz modellari `frontend/speech-assets/assets/stt` va `.../tts` papkalarida turadi (repoda yo‘q, o‘lchami katta).
+3. Gapiring TTS uchun `gapiring` Python paketi o‘rnatilgan bo‘lishi kerak (`pyproject.toml`ga kiritilmagan, qo‘lda o‘rnatiladi).
+4. Ishga tushirish: `uv run --no-project -m app.modules.bot`
+
+| Fayl | Nima qiladi? |
+| --- | --- |
+| [handlers.py](app/modules/bot/handlers.py) | Xabar qabul qiladi: 60 soniya va 2 MB limit, FAQ chaqiruvi, matn va ovozli javob. |
+| [speech.py](app/modules/bot/speech.py) | FFmpeg bilan 16 kHz PCM, Node.js’dagi TinyASR (`recognizer.cjs`), Gapiring TTS, OGG/Opus. |
+| [pronunciation.py](app/modules/bot/pronunciation.py) | Model kodlarini (HD-316FN) ovozda to‘g‘ri o‘qilishi uchun harf va raqamlarga ochadi. |
+| [history.py](app/modules/bot/history.py) | Chat bo‘yicha oxirgi 10 ta savol-javob. |
+
+Testlar Telegram’ga chiqmaydi: [test_bot.py](tests/test_bot.py).
