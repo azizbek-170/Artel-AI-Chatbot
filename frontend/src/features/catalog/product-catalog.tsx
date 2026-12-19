@@ -2,17 +2,17 @@
 
 import Image from "next/image";
 import {
-  ArrowDown, ArrowUpRight, Droplets, Grid2X2, Microwave, Refrigerator,
-  Search, Snowflake, Tv, WashingMachine, Wind, X,
+  ArrowDown, ArrowUpRight, CookingPot, Droplets, Flame, Grid2X2, Microwave, Plug,
+  Refrigerator, Search, Snowflake, Tv, WashingMachine, Wind, X,
 } from "lucide-react";
 import { useState } from "react";
-import { brands, categories, products, type Product } from "./products";
+import { brands, categories, productUrl, products, type Product } from "./products";
 
 const categoryIcons = {
-  cooling: Refrigerator, laundry: WashingMachine, climate: Snowflake,
-  tv: Tv, cooking: Microwave, cleaning: Wind, water: Droplets,
+  cooling: Refrigerator, laundry: WashingMachine, climate: Snowflake, tv: Tv, ranges: Flame,
+  builtin: CookingPot, ovens: Microwave, cleaning: Wind, water: Droplets, small: Plug,
 };
-const INITIAL_COUNT = 4;
+const PAGE_SIZE = 8;
 
 function searchTerms(value: string) {
   return value.toLowerCase().replace(/[’‘ʼʻ'-]/g, "").split(/\s+/).filter(Boolean);
@@ -25,13 +25,10 @@ function ProductCard({ product }: { product: Product }) {
 
   return (
     <li>
-      <a className="product-card" href={product.url} target="_blank" rel="noreferrer">
+      <a className="product-card" href={productUrl(product)} target="_blank" rel="noreferrer">
         <div className="product-image">
-          <picture>
-            <source media="(max-width: 600px)" srcSet={`/media/${product.id}-mobile.webp`} />
-            <Image src={`/media/${product.id}.webp`} alt={title} width={570} height={420} unoptimized
-              data-source="supplier" data-subject={title} />
-          </picture>
+          <Image src={`/media/catalog/${product.id}.webp`} alt={title} width={570} height={420} unoptimized
+            loading="lazy" data-source="supplier" data-subject={title} />
         </div>
         <div className="product-info">
           <p>{category}</p>
@@ -49,7 +46,7 @@ export function ProductCatalog() {
   const [category, setCategory] = useState<Product["category"] | null>(null);
   const [brand, setBrand] = useState<Product["brand"] | null>(null);
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState(false);
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
   const terms = searchTerms(query);
   const filtered = products.filter((product) => {
@@ -60,14 +57,15 @@ export function ProductCatalog() {
     const compact = words.join("");
     return terms.every((term) => compact.includes(term));
   });
-  const visible = expanded ? filtered : filtered.slice(0, INITIAL_COUNT);
+  const visible = filtered.slice(0, limit);
+  const remaining = filtered.length - visible.length;
   const hasFilters = Boolean(category || brand || query);
 
   function clearFilters() {
     setCategory(null);
     setBrand(null);
     setQuery("");
-    setExpanded(false);
+    setLimit(PAGE_SIZE);
   }
 
   return (
@@ -83,7 +81,7 @@ export function ProductCatalog() {
             <Search size={19} aria-hidden="true" />
             <input id="catalog-search" type="search" placeholder="Model yoki brend" value={query} onChange={(event) => {
               setQuery(event.target.value);
-              setExpanded(false);
+              setLimit(PAGE_SIZE);
             }} />
           </div>
         </div>
@@ -91,14 +89,14 @@ export function ProductCatalog() {
         <div className="category-list" role="group" aria-label="Mahsulot toifasi">
           <button type="button" aria-pressed={category === null} onClick={() => {
             setCategory(null);
-            setExpanded(false);
+            setLimit(PAGE_SIZE);
           }}><Grid2X2 size={19} aria-hidden="true" /> Barchasi</button>
           {categories.map(({ id, name }) => {
             const Icon = categoryIcons[id];
             return (
               <button key={id} type="button" aria-pressed={category === id} onClick={() => {
                 setCategory(category === id ? null : id);
-                setExpanded(false);
+                setLimit(PAGE_SIZE);
               }}>
                 <Icon size={19} aria-hidden="true" /> {name}
               </button>
@@ -111,7 +109,7 @@ export function ProductCatalog() {
           {brands.map(({ id, name }) => (
             <button className="brand-filter" key={id} type="button" aria-pressed={brand === id} aria-label={name} onClick={() => {
               setBrand(brand === id ? null : id);
-              setExpanded(false);
+              setLimit(PAGE_SIZE);
             }}>
               <Image src={`/media/${id}-logo.svg`} alt="" width={84} height={36} unoptimized />
             </button>
@@ -130,11 +128,18 @@ export function ProductCatalog() {
           <p className="empty-results">Mahsulot topilmadi. Boshqa model yoki toifani tanlang.</p>
         )}
         <div className="catalog-actions">
-          {filtered.length > INITIAL_COUNT && (
-            <button type="button" className="btn btn--secondary catalog-more" aria-expanded={expanded}
-              aria-controls="product-grid" onClick={() => setExpanded((showAll) => !showAll)}>
-              {expanded ? "Ro‘yxatni qisqartirish" : "Barcha mahsulotlarni ko‘rish"}
-              <ArrowDown size={17} className={expanded ? "arrow-up" : undefined} aria-hidden="true" />
+          {remaining > 0 && (
+            <button type="button" className="btn btn--secondary catalog-more"
+              aria-controls="product-grid" onClick={() => setLimit((count) => count + PAGE_SIZE * 2)}>
+              Yana ko‘rsatish ({remaining})
+              <ArrowDown size={17} aria-hidden="true" />
+            </button>
+          )}
+          {limit > PAGE_SIZE && remaining <= 0 && filtered.length > PAGE_SIZE && (
+            <button type="button" className="btn btn--secondary catalog-more"
+              aria-controls="product-grid" onClick={() => setLimit(PAGE_SIZE)}>
+              Ro‘yxatni qisqartirish
+              <ArrowDown size={17} className="arrow-up" aria-hidden="true" />
             </button>
           )}
           <a className="btn btn--secondary" href="https://shop.artelelectronics.com/uz/catalog">

@@ -67,7 +67,7 @@ export default function Home() {
           </div>
           <div className="footer-bottom">
             <span>Codify · O‘quv loyihasi</span>
-            <a href="https://artelelectronics.com/uz/about-company">Rasmlar va brend belgilari Artel Electronics (artelelectronics.com) va Samsung kataloglaridan.</a>
+            <a href="https://artelelectronics.com/uz/about-company">Rasmlar va brend belgilari Artel Electronics (artelelectronics.com) rasmiy katalogidan.</a>
           </div>
           <ChatWorkspace />
         </div>
