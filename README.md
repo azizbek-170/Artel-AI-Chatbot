@@ -52,3 +52,19 @@ uv run --locked ruff check app tests lab_sdk.py start.py
 ```
 
 [test_api.py](tests/test_api.py) chat javobi, Excel o‘zgarishi, health, suhbat tarixi va token hisobini tekshiradi. Testlarda OpenRouter javobi taqlid qilinadi, shuning uchun API kaliti kerak emas.
+
+## Ovozli rejim
+
+Chatda ikki ovozli rejim bor. Ikkalasi ham brauzerda ishlaydi, backend o‘zgarmagan.
+
+- **Ovozli xabar** (mikrofon tugmasi): gapiring va to‘xtatish tugmasini bosing. Savol matnli chat bilan bir xil yo‘ldan ketadi, javob va Excel manbasi chatda ko‘rinadi, javob matni o‘qib beriladi.
+- **Qo‘ng‘iroq** (sarlavhadagi telefon tugmasi): savol 1,2 soniya jimlikdan keyin avtomatik yuboriladi. Javob o‘qilayotganda gapirsangiz, eski ovoz to‘xtaydi va yangi savol olinadi.
+
+| Fayl | Nima qiladi? |
+| --- | --- |
+| [voice-conversation.ts](frontend/src/features/speech/voice-conversation.ts) | Tinglash, yuborish, o‘qish va gapni bo‘lish holatlari. Dvigatelga bog‘liq emas. |
+| [engine.ts](frontend/src/features/speech/engine.ts) | `Recognizer` va `Synthesizer` shartnomasi. Mahalliy TinyASR/Gapiring workerlari shu interfeyslarni bajarsa, boshqa kod o‘zgarmaydi. |
+| [browser-recognizer.ts](frontend/src/features/speech/browser-recognizer.ts), [browser-synthesizer.ts](frontend/src/features/speech/browser-synthesizer.ts) | Hozirgi dvigatel: brauzerning Web Speech API’si (Chrome/Edge, `uz-UZ`). |
+| [use-voice.ts](frontend/src/features/speech/use-voice.ts) | Holat mashinasini React’ga ulaydi. |
+
+Testlar: `cd frontend && npm test`.
