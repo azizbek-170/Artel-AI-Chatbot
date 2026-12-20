@@ -52,3 +52,37 @@ uv run --locked ruff check app tests lab_sdk.py start.py
 ```
 
 [test_api.py](tests/test_api.py) chat javobi, Excel o‘zgarishi, health, suhbat tarixi va token hisobini tekshiradi. Testlarda OpenRouter javobi taqlid qilinadi, shuning uchun API kaliti kerak emas.
+
+## Ovozli rejim
+
+Chatda ikki ovozli rejim bor. Ikkalasi ham brauzerda ishlaydi, backend o‘zgarmagan.
+
+- **Ovozli xabar** (mikrofon tugmasi): gapiring va to‘xtatish tugmasini bosing. Savol matnli chat bilan bir xil yo‘ldan ketadi, javob va Excel manbasi chatda ko‘rinadi, javob matni o‘qib beriladi.
+- **Qo‘ng‘iroq** (sarlavhadagi telefon tugmasi): savol 1,2 soniya jimlikdan keyin avtomatik yuboriladi. Javob o‘qilayotganda gapirsangiz, eski ovoz to‘xtaydi va yangi savol olinadi.
+
+| Fayl | Nima qiladi? |
+| --- | --- |
+| [voice-conversation.ts](frontend/src/features/speech/voice-conversation.ts) | Tinglash, yuborish, o‘qish va gapni bo‘lish holatlari. Dvigatelga bog‘liq emas. |
+| [engine.ts](frontend/src/features/speech/engine.ts) | `Recognizer` va `Synthesizer` shartnomasi. Mahalliy TinyASR/Gapiring workerlari shu interfeyslarni bajarsa, boshqa kod o‘zgarmaydi. |
+| [browser-recognizer.ts](frontend/src/features/speech/browser-recognizer.ts), [browser-synthesizer.ts](frontend/src/features/speech/browser-synthesizer.ts) | Hozirgi dvigatel: brauzerning Web Speech API’si (Chrome/Edge, `uz-UZ`). |
+| [use-voice.ts](frontend/src/features/speech/use-voice.ts) | Holat mashinasini React’ga ulaydi. |
+
+Testlar: `cd frontend && npm test`.
+
+## Telegram bot
+
+Bot shu FAQ xizmatidan foydalanadi: matnli xabarga matn, ovozli xabarga avval matn, keyin ovozli javob qaytaradi. Suhbat tarixi oxirgi 10 ta savol-javob bilan SQLite’da saqlanadi, `/reset` uni tozalaydi.
+
+1. `.env`ga `TELEGRAM_BOT_TOKEN` qiymatini yozing. Mini App tugmasi kerak bo‘lsa, `TELEGRAM_MINI_APP_URL` (faqat HTTPS) ham qo‘shing.
+2. PATH’da Node.js va FFmpeg bo‘lishi kerak. Ovoz modellari `frontend/speech-assets/assets/stt` va `.../tts` papkalarida turadi (repoda yo‘q, o‘lchami katta).
+3. Gapiring TTS uchun `gapiring` Python paketi o‘rnatilgan bo‘lishi kerak (`pyproject.toml`ga kiritilmagan, qo‘lda o‘rnatiladi).
+4. Ishga tushirish: `uv run --no-project -m app.modules.bot`
+
+| Fayl | Nima qiladi? |
+| --- | --- |
+| [handlers.py](app/modules/bot/handlers.py) | Xabar qabul qiladi: 60 soniya va 2 MB limit, FAQ chaqiruvi, matn va ovozli javob. |
+| [speech.py](app/modules/bot/speech.py) | FFmpeg bilan 16 kHz PCM, Node.js’dagi TinyASR (`recognizer.cjs`), Gapiring TTS, OGG/Opus. |
+| [pronunciation.py](app/modules/bot/pronunciation.py) | Model kodlarini (HD-316FN) ovozda to‘g‘ri o‘qilishi uchun harf va raqamlarga ochadi. |
+| [history.py](app/modules/bot/history.py) | Chat bo‘yicha oxirgi 10 ta savol-javob. |
+
+Testlar Telegram’ga chiqmaydi: [test_bot.py](tests/test_bot.py).

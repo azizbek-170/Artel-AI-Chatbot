@@ -109,3 +109,22 @@ html:has(.chat-dialog[open]) { overflow: hidden; }
   .chat-dialog[open] { animation: none; }
   .chat-launcher { transition: none; transform: none !important; }
 }
+
+/* Ovozli rejim */
+.mic-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: var(--accent); background: #eef4ea; border: 1px solid #c7d6c4; border-radius: var(--r-sm); cursor: pointer; }
+.mic-button:hover:not(:disabled) { background: #e0ecd9; }
+.mic-button:disabled { opacity: .45; cursor: not-allowed; }
+.mic-button.is-recording { color: #fff; background: #c2412d; border-color: #c2412d; }
+.call-control.is-active { background: #c2412d; color: #fff; }
+.chat-header .call-control.is-active:hover:not(:disabled) { background: #a63625; }
+.voice-panel { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding: 9px 11px; background: #eef4ea; border: 1px solid #c7d6c4; border-radius: var(--r-sm); font-size: 13px; line-height: 1.4; }
+.voice-error { display: block; color: #8e2a1b; background: #fbece8; border-color: #ecc3ba; margin-top: 0; }
+.voice-indicator { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #c2412d; }
+.voice-panel[data-phase="listening"] .voice-indicator { animation: voice-pulse 1.3s ease-out infinite; }
+.voice-panel[data-phase="thinking"] .voice-indicator { background: #b88a12; animation: voice-pulse 1.3s ease-out infinite; }
+.voice-panel[data-phase="speaking"] .voice-indicator { background: var(--accent); animation: voice-pulse 1.3s ease-out infinite; }
+.voice-text { min-width: 0; }
+.voice-text p { margin: 0; }
+.voice-transcript { margin-top: 2px; color: var(--muted); overflow-wrap: anywhere; }
+@keyframes voice-pulse { 0% { box-shadow: 0 0 0 0 #c2412d66; } 100% { box-shadow: 0 0 0 9px #c2412d00; } }
+@media (prefers-reduced-motion: reduce) { .voice-indicator { animation: none !important; } }
