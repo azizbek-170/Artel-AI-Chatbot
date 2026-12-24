@@ -119,8 +119,7 @@ Bot bepul Render tarifiga sig‘maydi (xotira), uni o‘z kompyuteringizda yoki 
 
 Yangi saytda shuni yozing (qavslarni to‘ldiring):
 
-> Bu saytga (SAYT NOMI, MAVZUSI) ovozli AI yordamchi qo‘sh. Namuna:
-> github.com/azizbek-170/Artel-AI-Chatbot, `docs/ovozli-yordamchi-shabloni.md`.
+> Bu saytga (SAYT NOMI, MAVZUSI) ovozli AI yordamchi qo‘sh: `/ovozli-yordamchi` skill'idan foydalan.
 > Bilim manbasi: (EXCEL / HUJJATLAR / API). Til: (uz-UZ). Backend shartnomasi: `POST /api/ask`.
 > `features/speech/` ni o‘zgartirmasdan ko‘chir, `use-chat.ts` va `chat-workspace.tsx` ni shu saytga moslab ulab ber,
 > 7-bo‘limdagi qabul sinovlarini o‘tkaz va nima qilayotganingni yozib bor.
