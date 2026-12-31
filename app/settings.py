@@ -19,3 +19,5 @@ class Settings(BaseSettings):
     openrouter_model: str = "deepseek/deepseek-v4.1-flash-1017"
     params_path: Path = PROJECT_ROOT / "profiles/catalog.json"
     frontend_origin: str = "http://localhost:3000"
+    # Barcha foydalanuvchilar uchun umumiy chegara: model xarajatini cheklaydi.
+    rate_limit_per_minute: int = Field(60, ge=1)

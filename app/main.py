@@ -10,6 +10,7 @@ from app.modules.faq.api import router
 from app.modules.faq.excel import FaqFileError, read_faq
 from app.modules.faq.openrouter import OpenRouterChat, load_parameters, openrouter_client
 from app.modules.faq.service import AskFaq
+from app.rate_limit import RateLimiter
 from app.settings import PROJECT_ROOT, Settings
 
 
@@ -27,6 +28,7 @@ def create_app(settings: Settings | None = None, *, sdk: AsyncOpenAI | None = No
             yield
 
     app = FastAPI(title="Artel FAQ yordamchisi", lifespan=lifespan)
+    app.state.limiter = RateLimiter(config.rate_limit_per_minute)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[config.frontend_origin],

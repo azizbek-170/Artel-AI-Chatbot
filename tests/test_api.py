@@ -239,3 +239,19 @@ def test_profile_passes_provider_extensions_separately():
     }
     with pytest.raises(ValidationError):
         Parameters(max_tokens=32, max_completion_tokens=64)
+
+
+async def test_requests_over_the_limit_get_429_without_calling_the_model(settings):
+    settings.rate_limit_per_minute = 1
+    calls = []
+
+    def respond(request):
+        calls.append(request)
+        return catalog_reply(request)
+
+    async with running_client(settings, respond) as client:
+        assert (await client.post("/api/ask", json=QUESTION)).status_code == 200
+        blocked = await client.post("/api/ask", json=QUESTION)
+        assert blocked.status_code == 429
+        assert 1 <= int(blocked.headers["retry-after"]) <= 60
+        assert len(calls) == 1

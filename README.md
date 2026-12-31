@@ -53,6 +53,12 @@ uv run --locked ruff check app tests lab_sdk.py start.py
 
 [test_api.py](tests/test_api.py) chat javobi, Excel o‘zgarishi, health, suhbat tarixi va token hisobini tekshiradi. Testlarda OpenRouter javobi taqlid qilinadi, shuning uchun API kaliti kerak emas.
 
+## So‘rov limiti
+
+Model xarajatini himoya qilish uchun uchta chegara bor: saytda bitta IP’ga daqiqada 15 ta (`RATE_LIMIT_PER_IP`, `frontend/.env.local`), backend’da hammaga jami 60 ta (`RATE_LIMIT_PER_MINUTE`), botda bitta chatga 10 ta. Limitdan oshsa sayt va API `429` qaytaradi. Hisob xotirada turadi va server qayta yoqilganda tozalanadi.
+
+IP `X-Forwarded-For` sarlavhasidan olinadi, shuning uchun sayt ishonchli reverse proxy ortida turishi, FastAPI porti esa tashqariga ochilmasligi kerak. Kunlik xarajatni cheklash uchun OpenRouter’da kalitga kredit limiti qo‘ying.
+
 ## Ovozli rejim
 
 Chatda ikki ovozli rejim bor. Ikkalasi ham brauzerda ishlaydi, backend o‘zgarmagan.

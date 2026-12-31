@@ -4,6 +4,8 @@
 .venv/
 .idea/
 secrets/
+# Bot suhbat tarixi (foydalanuvchi yozishmalari)
+*.sqlite3*
 __pycache__/
 .pytest_cache/
 .ruff_cache/

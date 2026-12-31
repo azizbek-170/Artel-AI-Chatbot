@@ -134,6 +134,21 @@ async def test_too_long_voice_is_rejected_before_download(history):
     assert "60 soniya" in session.calls[0][1]["text"]
 
 
+async def test_chat_over_the_limit_does_not_reach_the_model(history):
+    from aiogram import Dispatcher
+
+    faq = FakeFaq()
+    session = RecordingSession()
+    bot = Bot("123456:TEST", session=session)
+    dispatcher = Dispatcher()
+    dispatcher.include_router(create_router(faq, history, FakeSpeech(), None))
+    for number in range(11):
+        update = Update(update_id=number, message=message(text="Savol"))
+        await dispatcher.feed_update(bot, update)
+    assert len(faq.seen) == 10
+    assert "Xabarlar ko‘p" in session.calls[-1][1]["text"]
+
+
 async def test_history_keeps_last_ten_turns(history):
     for number in range(12):
         await history.add(1, f"q{number}", f"a{number}")
