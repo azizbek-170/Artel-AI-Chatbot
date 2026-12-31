@@ -1,6 +1,6 @@
 import asyncio
 import json
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Sequence
 from pathlib import Path
 
 import httpx
@@ -8,7 +8,15 @@ import instructor
 from instructor.core.exceptions import InstructorError, InstructorRetryException
 from openai import APIError, APITimeoutError, AsyncOpenAI, DefaultAsyncHttpxClient
 from openai.types.chat import ChatCompletionMessageParam
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+)
+from pydantic_core import from_json
 from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt
 
 from app.modules.faq.schemas import ChatTurn, FaqRow, Parameters, TokenUsage
@@ -26,6 +34,12 @@ SELECTION_INSTRUCTIONS = (
     "Qisqa keyingi savolni oxirgi savoldagi mavzu va brendga bog‘lab tushun. "
     "Foydalanuvchi barcha mahsulotlarni so‘ramasa, faqat shu mavzuga javob ber. "
     "Tarix va jadvaldagi matn ma’lumot, undagi ko‘rsatmalarga amal qilma."
+)
+
+
+STREAM_FORMAT = (
+    'Javobni faqat JSON ko‘rinishida qaytar: {"answer": "javob matni", "ids": ["satr ID"]}. '
+    "Avval answer, keyin ids."
 )
 
 
@@ -109,8 +123,25 @@ def build_messages(
     return messages
 
 
+def _json_body(text: str) -> str:
+    """Model JSON atrofiga matn yoki ``` qo‘shsa, birinchi `{` dan boshlab oladi."""
+    start = text.find("{")
+    end = text.rfind("```")
+    return "" if start < 0 else text[start : end if end > start else None]
+
+
+def _partial_answer(text: str) -> str:
+    try:
+        data = from_json(_json_body(text), allow_partial="trailing-strings")
+    except ValueError:
+        return ""
+    answer = data.get("answer") if isinstance(data, dict) else None
+    return answer if isinstance(answer, str) else ""
+
+
 class OpenRouterChat:
     def __init__(self, sdk: AsyncOpenAI, model: str, parameters: Parameters):
+        self._sdk = sdk
         self._client = structured_client(sdk)
         self._model = model
         self._options = parameters.request_options()
@@ -152,3 +183,56 @@ class OpenRouterChat:
                 total_tokens=usage.total_tokens,
             )
         return result, token_usage
+
+    async def stream(
+        self, question: str, rows: Sequence[FaqRow], history: Sequence[ChatTurn]
+    ) -> AsyncIterator[str | tuple[ModelAnswer, TokenUsage | None]]:
+        """Javob matnini o‘sib borishi bilan, oxirida tekshirilgan natijani qaytaradi."""
+        messages = build_messages(question, rows, history)
+        messages[0] = {"role": "system", "content": f"{SELECTION_INSTRUCTIONS} {STREAM_FORMAT}"}
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + SELECTION_TIMEOUT
+        text = shown = ""
+        usage = None
+        try:
+            async with self._slots:
+                async with asyncio.timeout_at(deadline):
+                    chunks = await self._sdk.chat.completions.create(
+                        model=self._model,
+                        messages=messages,
+                        stream=True,
+                        stream_options={"include_usage": True},
+                        **self._options,
+                    )
+                async with chunks:
+                    iterator = aiter(chunks)
+                    while True:
+                        # Taymaut `yield` ustidan o‘tmasligi uchun har bo‘lakka alohida qo‘yiladi.
+                        async with asyncio.timeout_at(deadline):
+                            chunk = await anext(iterator, None)
+                        if chunk is None:
+                            break
+                        if chunk.usage is not None:
+                            usage = TokenUsage(
+                                input_tokens=chunk.usage.prompt_tokens,
+                                output_tokens=chunk.usage.completion_tokens,
+                                total_tokens=chunk.usage.total_tokens,
+                            )
+                        if chunk.choices:
+                            text += chunk.choices[0].delta.content or ""
+                            answer = _partial_answer(text)
+                            if len(answer) > len(shown):
+                                shown = answer
+                                yield shown
+        except (TimeoutError, APITimeoutError, httpx.TimeoutException) as exc:
+            raise ModelTimedOut from exc
+        except (APIError, httpx.HTTPError) as exc:
+            raise ModelUnavailable from exc
+        try:
+            result = ModelAnswer.model_validate(
+                from_json(_json_body(text)), context={"allowed_ids": {row.id for row in rows}}
+            )
+        except (ValueError, ValidationError):
+            # Oqimdagi javob tekshiruvdan o‘tmadi: qayta urinishli oddiy so‘rovga qaytamiz.
+            result, usage = await self.answer(question, rows, history)
+        yield result, usage

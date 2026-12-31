@@ -32,7 +32,7 @@ class LimitedBuffer(BytesIO):
 
 
 def create_router(
-    faq: AskFaq, history: History, speech: LocalSpeech, mini_app_url: str | None = None
+    faq: AskFaq, history: History, speech: LocalSpeech | None, mini_app_url: str | None = None
 ) -> Router:
     router = Router(name="faq_bot")
     router.message.filter(F.chat.type == ChatType.PRIVATE)
@@ -65,6 +65,9 @@ def create_router(
             return
         async with locks[message.chat.id % len(locks)]:
             try:
+                if message.voice and speech is None:
+                    await message.answer("Ovozli xabar hozircha ishlamaydi. Savolni yozib yuboring.")
+                    return
                 if message.voice:
                     if message.voice.duration > MAX_SECONDS or (
                         message.voice.file_size and message.voice.file_size > MAX_VOICE_BYTES

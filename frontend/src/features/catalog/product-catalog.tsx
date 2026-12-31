@@ -6,6 +6,8 @@ import {
   Refrigerator, Search, Snowflake, Tv, WashingMachine, Wind, X,
 } from "lucide-react";
 import { useState } from "react";
+import { askAbout } from "@/features/chat/ask-event";
+import { filterProducts } from "./filter";
 import { brands, categories, productUrl, products, type Product } from "./products";
 
 const categoryIcons = {
@@ -13,10 +15,6 @@ const categoryIcons = {
   builtin: CookingPot, ovens: Microwave, cleaning: Wind, water: Droplets, small: Plug,
 };
 const PAGE_SIZE = 8;
-
-function searchTerms(value: string) {
-  return value.toLowerCase().replace(/[’‘ʼʻ'-]/g, "").split(/\s+/).filter(Boolean);
-}
 
 function ProductCard({ product }: { product: Product }) {
   const brand = brands.find(({ id }) => id === product.brand)!.name;
@@ -38,6 +36,10 @@ function ProductCard({ product }: { product: Product }) {
           <span className="sr-only">Rasmiy sahifa yangi varaqda ochiladi</span>
         </div>
       </a>
+      <button type="button" className="product-ask" aria-label={`${title} haqida so‘rash`}
+        onClick={() => askAbout(`${title} haqida ma’lumot bering`)}>
+        Shu haqda so‘rash
+      </button>
     </li>
   );
 }
@@ -48,15 +50,7 @@ export function ProductCatalog() {
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(PAGE_SIZE);
 
-  const terms = searchTerms(query);
-  const filtered = products.filter((product) => {
-    if (brand && product.brand !== brand) return false;
-    if (category && product.category !== category) return false;
-    const categoryName = categories.find(({ id }) => id === product.category)?.name;
-    const words = searchTerms(`${product.brand} ${product.model} ${categoryName} ${product.details}`);
-    const compact = words.join("");
-    return terms.every((term) => compact.includes(term));
-  });
+  const filtered = filterProducts(products, { brand, category, query });
   const visible = filtered.slice(0, limit);
   const remaining = filtered.length - visible.length;
   const hasFilters = Boolean(category || brand || query);

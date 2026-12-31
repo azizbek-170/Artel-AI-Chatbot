@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Answer } from "./contract";
+import { readAnswerStream } from "./read-stream";
+import { parseTurns, serializeTurns, STORAGE_KEY } from "./storage";
 
 export type Reply =
-  | { kind: "pending" }
+  | { kind: "pending"; text?: string }
   | { kind: "answer"; answer: Answer }
   | { kind: "error"; message: string };
 
@@ -39,9 +41,28 @@ export function useChat() {
 
   useEffect(() => () => currentRequest.current?.abort(), []);
 
+  // Saqlangan suhbat hydration’dan keyin o‘qiladi, aks holda server va brauzer HTML’i farq qiladi.
+  useEffect(() => {
+    let saved: Turn[] = [];
+    try {
+      saved = parseTurns(localStorage.getItem(STORAGE_KEY));
+    } catch {
+      return; // Brauzer xotirani taqiqlagan bo‘lsa, suhbat saqlanmaydi.
+    }
+    if (!saved.length || turnsRef.current.length) return;
+    nextId.current = Math.max(...saved.map((turn) => turn.id));
+    turnsRef.current = saved;
+    setTurns(saved);
+  }, []);
+
   function commit(update: (items: Turn[]) => Turn[]) {
     turnsRef.current = update(turnsRef.current);
     setTurns(turnsRef.current);
+    try {
+      localStorage.setItem(STORAGE_KEY, serializeTurns(turnsRef.current));
+    } catch {
+      // Xotira to‘lgan yoki taqiqlangan: chat baribir ishlayveradi.
+    }
   }
 
   /** Javobni qaytaradi. So‘rov bekor qilingan yoki almashtirilgan bo‘lsa `null`. */
@@ -81,15 +102,20 @@ export function useChat() {
         body: JSON.stringify({ question, history }),
         signal: request.signal,
       });
-      if (response.ok) {
-        const answer: Answer = await response.json();
-        reply = { kind: "answer", answer };
-      } else {
-        reply = {
-          kind: "error",
-          message: ERROR_MESSAGES[response.status] ?? UNAVAILABLE,
-        };
-      }
+      const result =
+        response.ok && response.body
+          ? await readAnswerStream(response.body, (text) => {
+              if (currentRequest.current !== request) return;
+              // Oraliq matn xotiraga yozilmaydi, faqat ekranga chiqadi.
+              turnsRef.current = turnsRef.current.map((turn) =>
+                turn.id === id ? { ...turn, reply: { kind: "pending", text } } : turn,
+              );
+              setTurns(turnsRef.current);
+            })
+          : { ok: false as const, status: response.status };
+      reply = result.ok
+        ? { kind: "answer", answer: result.answer }
+        : { kind: "error", message: ERROR_MESSAGES[result.status] ?? UNAVAILABLE };
     } catch {
       reply = { kind: "error", message: UNAVAILABLE };
     }

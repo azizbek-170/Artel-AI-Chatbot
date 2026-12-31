@@ -109,6 +109,9 @@ main > .catalog-section { --h: 1; height: auto; min-height: 100svh; padding: 76p
 .product-info h3 { margin: 4px 0 5px; font-size: clamp(16px, 1.7vw, 23px); line-height: 1.14; font-weight: 570; overflow-wrap: anywhere; }
 .product-info p { color: var(--muted); margin: 0; font-size: 13px; }
 .product-arrow { position: absolute; right: 14px; bottom: 16px; color: var(--accent); }
+.product-grid > li { display: flex; flex-direction: column; gap: 6px; }
+.product-grid > li .product-card { flex: 1; height: auto; }
+.product-ask { min-height: 40px; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .product-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px #172e2410; }
   .product-card:hover img { transform: scale(1.03); }

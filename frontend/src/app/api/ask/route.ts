@@ -45,5 +45,7 @@ export async function POST(request: Request) {
     );
   }
 
-  return Response.json(result.answer, { headers: HEADERS });
+  return new Response(result.body, {
+    headers: { ...HEADERS, "Content-Type": "application/x-ndjson", "X-Accel-Buffering": "no" },
+  });
 }

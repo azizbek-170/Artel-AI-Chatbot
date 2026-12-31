@@ -24,7 +24,7 @@ def create_app(settings: Settings | None = None, *, sdk: AsyncOpenAI | None = No
         sdk_client = sdk or openrouter_client(config.openrouter_token.get_secret_value())
         async with sdk_client as client:
             chat = OpenRouterChat(client, config.openrouter_model, parameters)
-            app.state.faq = AskFaq(excel_path, chat)
+            app.state.faq = AskFaq(excel_path, chat, config.faq_max_rows)
             yield
 
     app = FastAPI(title="Artel FAQ yordamchisi", lifespan=lifespan)

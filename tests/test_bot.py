@@ -149,6 +149,14 @@ async def test_chat_over_the_limit_does_not_reach_the_model(history):
     assert "Xabarlar ko‘p" in session.calls[-1][1]["text"]
 
 
+async def test_voice_message_without_speech_models_asks_for_text(history):
+    faq = FakeFaq()
+    voice = Voice(file_id="f", file_unique_id="u", duration=3)
+    session = await feed((faq, history, None, None), message(voice=voice))
+    assert faq.seen == []
+    assert "yozib yuboring" in session.calls[0][1]["text"]
+
+
 async def test_history_keeps_last_ten_turns(history):
     for number in range(12):
         await history.add(1, f"q{number}", f"a{number}")

@@ -255,3 +255,49 @@ async def test_requests_over_the_limit_get_429_without_calling_the_model(setting
         assert blocked.status_code == 429
         assert 1 <= int(blocked.headers["retry-after"]) <= 60
         assert len(calls) == 1
+
+
+def stream_reply(*pieces: str) -> httpx.Response:
+    chunks = [
+        {"id": "m", "object": "chat.completion.chunk", "created": 0, "model": "m",
+         "choices": [{"index": 0, "delta": {"content": piece}, "finish_reason": None}]}
+        for piece in pieces
+    ]
+    body = "".join(f"data: {json.dumps(chunk)}\n\n" for chunk in chunks) + "data: [DONE]\n\n"
+    return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
+
+
+async def events_of(client) -> list[dict]:
+    response = await client.post("/api/ask/stream", json=QUESTION)
+    assert response.status_code == 200, response.text
+    return [json.loads(line) for line in response.text.splitlines()]
+
+
+async def test_stream_sends_growing_text_then_checked_answer(settings):
+    def respond(request):
+        return stream_reply('```json\n{"answer": "243 ', 'litr', '", "ids": ["REF-01"]}\n```')
+
+    async with running_client(settings, respond) as client:
+        events = await events_of(client)
+    assert [e["answer"] for e in events[:-1]] == ["243 ", "243 litr"]
+    assert events[-1]["type"] == "done"
+    assert events[-1]["answer"]["sources"][0]["cells"] == "FAQ!G6:H6"
+
+
+async def test_stream_with_unknown_id_falls_back_to_validated_request(settings):
+    def respond(request):
+        if json.loads(request.content).get("stream"):
+            return stream_reply('{"answer": "x", "ids": ["NOPE"]}')
+        return catalog_reply(request)
+
+    async with running_client(settings, respond) as client:
+        events = await events_of(client)
+    assert events[-1]["answer"]["sources"][0]["id"] == "REF-01"
+
+
+async def test_stream_reports_model_failure_without_details(settings):
+    def respond(request):
+        return httpx.Response(500, json={"error": {"message": "private provider error"}})
+
+    async with running_client(settings, respond) as client:
+        assert await events_of(client) == [{"type": "error", "status": 502}]

@@ -29,6 +29,11 @@ function pickVoice(): SpeechSynthesisVoice | null {
   return voices.find((voice) => voice.lang.toLowerCase().startsWith("uz")) ?? null;
 }
 
+/** Ovozlar ro‘yxati hali yuklanmagan bo‘lsa, ogohlantirmaymiz. */
+export function lacksUzbekVoice(): boolean {
+  return isSynthesisSupported() && window.speechSynthesis.getVoices().length > 0 && !pickVoice();
+}
+
 export function createBrowserSynthesizer(): Synthesizer {
   // Har bir `speak/cancel` yangi “avlod” ochadi, eski ijroning kech kelgan hodisalari e’tiborga olinmaydi.
   let generation = 0;

@@ -1,0 +1,7 @@
+*
+!app
+!pyproject.toml
+!uv.lock
+!data/artel-faq.xlsx
+!profiles
+**/__pycache__
