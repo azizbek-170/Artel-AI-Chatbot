@@ -5,13 +5,15 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/figtree";
 import "./globals.css";
 
-const title = "Artel · Maishiy texnika katalogi";
-const description = "Artel va hamkor brendlar mahsulotlarini ko‘ring. Qurilmangiz haqida Artel yordamchisidan so‘rang.";
+const title = "AI yordamchi · o‘quv loyihasi (Artel’ning rasmiy sayti emas)";
+const description = "Maishiy texnika katalogi va AI yordamchi. Portfolio uchun o‘quv loyihasi, Artel Electronics bilan rasmiy aloqasi yo‘q.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://127.0.0.1:3000"),
   title,
   description,
+  // Qidiruvda rasmiy sayt bilan adashtirilmasin.
+  robots: { index: false, follow: false },
   other: { "page-type": "product", "site-kind": "other" },
   icons: { icon: "/media/artel-logo.svg" },
   openGraph: { title, description, type: "website", locale: "uz_UZ", images: ["/media/home.webp"] },
