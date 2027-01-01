@@ -66,7 +66,7 @@ export default function Home() {
             </ul>
           </div>
           <div className="footer-bottom">
-            <span>Codify · O‘quv loyihasi</span>
+            <span>Codify · O‘quv loyihasi · Artel Electronics’ning rasmiy sayti emas</span>
             <a href="https://artelelectronics.com/uz/about-company">Rasmlar va brend belgilari Artel Electronics (artelelectronics.com) rasmiy katalogidan.</a>
           </div>
           <ChatWorkspace />

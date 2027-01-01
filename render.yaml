@@ -1,0 +1,12 @@
+# Render Blueprint: faqat FastAPI backend. Front Vercel’da (Root Directory: frontend).
+services:
+  - type: web
+    name: artel-faq-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8013"
+      - key: OPENROUTER_TOKEN
+        sync: false

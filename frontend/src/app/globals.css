@@ -13,7 +13,9 @@
   --display-tracking-xl: -.04em;
   --display-stretch: 96%;
   --highlight: #d9efad;
-  --nav: 76px;
+  --notice: 28px;
+  --nav-row: 76px;
+  --nav: calc(var(--nav-row) + var(--notice));
 }
 
 html { scroll-padding-top: calc(var(--nav) + 16px); }
@@ -36,7 +38,8 @@ html[data-buttons="arrow"] .btn:has(> svg)::after { display: none; }
 .site-header[data-solid="false"] :focus-visible { outline-color: #fff; }
 .mark-light, .site-header[data-solid="false"] .mark-dark { display: none; }
 .site-header[data-solid="false"] .mark-light { display: block; }
-.header-inner { height: var(--nav); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-5); }
+.site-notice { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; height: var(--notice); margin: 0; padding-inline: 8px; background: #ffd84d; color: #1a1600; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.header-inner { height: var(--nav-row); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s-5); }
 .site-mark { display: flex; align-items: center; width: fit-content; min-height: 44px; }
 .site-mark img { width: 76px; height: auto; }
 .site-mark .mark-light { width: 88px; }
@@ -152,7 +155,7 @@ footer.site-footer.closing { height: auto; min-height: 0; background: var(--p-in
   .cityline-btn--dark { background: #3e5b4d99; backdrop-filter: blur(4px); }
 }
 @media (max-width: 900px) {
-  :root { --nav: 68px; }
+  :root { --nav-row: 68px; }
   .header-inner { grid-template-columns: 1fr auto; }
   .mobile-menu { display: inline-grid; }
   .site-nav { display: none; position: absolute; top: 100%; inset-inline: 0; padding: var(--s-4) var(--gut) var(--s-6); background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line); }
@@ -162,7 +165,7 @@ footer.site-footer.closing { height: auto; min-height: 0; background: var(--p-in
   .footer-main { gap: var(--s-6); }
 }
 @media (max-width: 600px) {
-  :root { --nav: 64px; --gut: 20px; }
+  :root { --nav-row: 64px; --gut: 20px; }
   .header-inner { gap: 8px; }
   .header-actions { gap: 4px; }
   .shop-link { padding-inline: 8px; font-size: 13px; }

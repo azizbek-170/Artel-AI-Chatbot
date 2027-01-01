@@ -85,6 +85,15 @@ docker compose up -d --build
 
 Tashqariga faqat Caddy (80/443, HTTPS) ochiladi. Har push’da [CI](.github/workflows/ci.yml) test, lint va build’ni tekshiradi.
 
+### Bepul hosting: Render + Vercel
+
+1. OpenRouter’da alohida kalit yarating va unga kredit limiti qo‘ying.
+2. [Render](https://render.com): **New → Blueprint**, shu repo. So‘ralganda `OPENROUTER_TOKEN`ni kiriting. Tayyor bo‘lgach `https://<backend>/health` `ok` qaytarishi kerak.
+3. [Vercel](https://vercel.com): **Add New → Project**, shu repo, **Root Directory** — `frontend`. Environment Variables: `CHATBOT_API_URL=https://<backend>` va `SITE_URL=https://<front>`.
+4. Saytni ochib savol bering.
+
+Bepul tarifda backend uxlab qoladi, birinchi javob sekin keladi yoki xato beradi (qayta urinish yordam beradi). Vercel’da IP bo‘yicha limit har bir server nusxasida alohida sanaladi, backend manzili esa ochiq turadi, shuning uchun asosiy himoya — umumiy limit va kalitdagi kredit limiti.
+
 ## Telegram bot
 
 Bot shu FAQ xizmatidan foydalanadi: matnli xabarga matn, ovozli xabarga avval matn, keyin ovozli javob qaytaradi. Suhbat tarixi oxirgi 10 ta savol-javob bilan SQLite’da saqlanadi, `/reset` uni tozalaydi.

@@ -42,6 +42,7 @@ export function SiteHeader() {
   return (
     <header className="nav nav--split site-header" data-solid={solid} ref={header}>
       <a className="skip-link" href="#top">Asosiy tarkibga o‘tish</a>
+      <p className="site-notice">O‘quv loyihasi · Artel’ning rasmiy sayti emas</p>
       <div className="wrap header-inner">
         <a href="#top" className="site-mark" aria-label="Artel, bosh sahifa">
           <Image className="mark-light" src="/media/artel-logo-white.svg" alt="" width={76} height={39} unoptimized />
