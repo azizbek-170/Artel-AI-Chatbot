@@ -18,4 +18,8 @@ class Settings(BaseSettings):
     openrouter_token: SecretStr = Field(min_length=1)
     openrouter_model: str = "deepseek/deepseek-v4.1-flash-1017"
     params_path: Path = PROJECT_ROOT / "profiles/catalog.json"
+    # Modelga yuboriladigan FAQ satrlari chegarasi; 0 — butun jadval.
+    faq_max_rows: int = Field(40, ge=0)
     frontend_origin: str = "http://localhost:3000"
+    # Barcha foydalanuvchilar uchun umumiy chegara: model xarajatini cheklaydi.
+    rate_limit_per_minute: int = Field(60, ge=1)

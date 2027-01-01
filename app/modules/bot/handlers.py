@@ -17,9 +17,11 @@ from app.modules.bot.history import History
 from app.modules.bot.pronunciation import spoken_answer
 from app.modules.bot.speech import MAX_SECONDS, LocalSpeech
 from app.modules.faq.service import AskFaq
+from app.rate_limit import RateLimiter
 
 logger = logging.getLogger(__name__)
 MAX_VOICE_BYTES = 2 * 1024 * 1024
+MESSAGES_PER_MINUTE = 10
 
 
 class LimitedBuffer(BytesIO):
@@ -30,11 +32,12 @@ class LimitedBuffer(BytesIO):
 
 
 def create_router(
-    faq: AskFaq, history: History, speech: LocalSpeech, mini_app_url: str | None = None
+    faq: AskFaq, history: History, speech: LocalSpeech | None, mini_app_url: str | None = None
 ) -> Router:
     router = Router(name="faq_bot")
     router.message.filter(F.chat.type == ChatType.PRIVATE)
     locks = [asyncio.Lock() for _ in range(128)]
+    limiter = RateLimiter(MESSAGES_PER_MINUTE)
 
     @router.message(CommandStart())
     async def start(message: Message) -> None:
@@ -57,8 +60,14 @@ def create_router(
 
     @router.message(F.text | F.voice)
     async def ask(message: Message, bot: Bot) -> None:
+        if wait := limiter.retry_after(message.chat.id):
+            await message.answer(f"Xabarlar ko‘p. {wait} soniyadan keyin qayta yozing.")
+            return
         async with locks[message.chat.id % len(locks)]:
             try:
+                if message.voice and speech is None:
+                    await message.answer("Ovozli xabar hozircha ishlamaydi. Savolni yozib yuboring.")
+                    return
                 if message.voice:
                     if message.voice.duration > MAX_SECONDS or (
                         message.voice.file_size and message.voice.file_size > MAX_VOICE_BYTES

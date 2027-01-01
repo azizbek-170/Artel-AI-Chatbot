@@ -36,13 +36,13 @@ Excelni o‘qishdan boshlash uchun `excel.py`dagi `read_faq()`ni oching. Keyin `
 
 ## OpenRouter va suhbat konteksti
 
-Modelni `.env` dagi `OPENROUTER_MODEL` bilan almashtiring. Model javob va unga asos bo‘lgan satr IDlarini qaytaradi. Manba havolalari Excel’dan olinadi. Tarix sahifa xotirasida turadi va yangi suhbat boshlanganida tozalanadi.
+Modelni `.env` dagi `OPENROUTER_MODEL` bilan almashtiring. Model javob va unga asos bo‘lgan satr IDlarini qaytaradi. Manba havolalari Excel’dan olinadi. Suhbat brauzerda (`localStorage`) saqlanadi va yangi suhbat boshlanganida tozalanadi.
 
 Har bir so‘rovda kontekst qayta yig‘iladi. Avval yo‘riqnoma va Excel’dagi `FAQ!B6:J500` oralig‘idan o‘qilgan satrlarning ID, tur, model, savol va javob maydonlari beriladi. Keyin oldingi savollar `user`, javoblar `assistant` xabari sifatida qo‘shiladi. Oxirida yangi savol yuboriladi. Jadval fayli o‘zi yuborilmaydi, Python uni matnga aylantiradi. IDlar Excel’dagi manbani ko‘rsatish uchun ishlatiladi.
 
-Hozir jadvalning barcha o‘qilgan satrlari har safar yuboriladi. Tarix 10 ta savol-javob bilan cheklangan, undan oldingi xabarlar modelga uzatilmaydi. Bu qisqartirish xulosa yaratmaydi. Jadval kattalashsa kontekst hajmi va xarajat oshadi, modelning kontekst limitiga ham sig‘masligi mumkin. RAG va kontekstni siqish keyingi darslarda qo‘shilishi mumkin.
+Modelga savolga mos ko‘pi bilan 40 ta satr yuboriladi (`FAQ_MAX_ROWS`, `0` — butun jadval). Tanlash [search.py](app/modules/faq/search.py)da so‘zlar va model kodiga qarab bajariladi; hech narsa mos kelmasa, butun jadval ketadi. “Nechta model bor?” kabi savollarda model faqat tanlangan satrlarni ko‘radi. Nazorat savollari [eval_questions.json](tests/eval_questions.json)da. Tarix 10 ta savol-javob bilan cheklangan, undan oldingi xabarlar modelga uzatilmaydi. Bu qisqartirish xulosa yaratmaydi. Sayt javobni `POST /api/ask/stream` orqali oqim bilan oladi, bot esa `POST /api/ask`dagi kabi to‘liq javob kutadi.
 
-Har bir AI javobi ostida **Token sarfi**ni oching. Kirish — so‘rovga kirgan tokenlar, model javobi — hosil qilingan tokenlar, jami esa umumiy hisob. Kontekstga yo‘riqnoma, jadval, tarix, joriy savol va Instructor qo‘shgan format ko‘rsatmalari kiradi. Modelga qarab javob tokenlariga ichki fikrlash tokenlari ham kirishi mumkin. Instructor qayta urinsa, urinishlarning tokenlari yig‘iladi. Token hisobini provayder qaytaradi.
+`frontend/.env.local`ga `NEXT_PUBLIC_SHOW_TOKEN_USAGE=1` yozsangiz, har bir AI javobi ostida **Token sarfi** chiqadi. Kirish — so‘rovga kirgan tokenlar, model javobi — hosil qilingan tokenlar, jami esa umumiy hisob. Kontekstga yo‘riqnoma, jadval, tarix, joriy savol va Instructor qo‘shgan format ko‘rsatmalari kiradi. Modelga qarab javob tokenlariga ichki fikrlash tokenlari ham kirishi mumkin. Instructor qayta urinsa, urinishlarning tokenlari yig‘iladi. Token hisobini provayder qaytaradi.
 
 ## Tekshiruv
 
@@ -52,6 +52,12 @@ uv run --locked ruff check app tests lab_sdk.py start.py
 ```
 
 [test_api.py](tests/test_api.py) chat javobi, Excel o‘zgarishi, health, suhbat tarixi va token hisobini tekshiradi. Testlarda OpenRouter javobi taqlid qilinadi, shuning uchun API kaliti kerak emas.
+
+## So‘rov limiti
+
+Model xarajatini himoya qilish uchun uchta chegara bor: saytda bitta IP’ga daqiqada 15 ta (`RATE_LIMIT_PER_IP`, `frontend/.env.local`), backend’da hammaga jami 60 ta (`RATE_LIMIT_PER_MINUTE`), botda bitta chatga 10 ta. Limitdan oshsa sayt va API `429` qaytaradi. Hisob xotirada turadi va server qayta yoqilganda tozalanadi.
+
+IP `X-Forwarded-For` sarlavhasidan olinadi, shuning uchun sayt ishonchli reverse proxy ortida turishi, FastAPI porti esa tashqariga ochilmasligi kerak. Kunlik xarajatni cheklash uchun OpenRouter’da kalitga kredit limiti qo‘ying.
 
 ## Ovozli rejim
 
@@ -69,14 +75,26 @@ Chatda ikki ovozli rejim bor. Ikkalasi ham brauzerda ishlaydi, backend o‘zgarm
 
 Testlar: `cd frontend && npm test`.
 
+## Deploy (Docker)
+
+`.env`ga `OPENROUTER_TOKEN` va `DOMAIN` yozing, domen DNS’ini serverga yo‘naltiring, so‘ng:
+
+```bash
+docker compose up -d --build
+```
+
+Tashqariga faqat Caddy (80/443, HTTPS) ochiladi. Har push’da [CI](.github/workflows/ci.yml) test, lint va build’ni tekshiradi.
+
 ## Telegram bot
 
 Bot shu FAQ xizmatidan foydalanadi: matnli xabarga matn, ovozli xabarga avval matn, keyin ovozli javob qaytaradi. Suhbat tarixi oxirgi 10 ta savol-javob bilan SQLite’da saqlanadi, `/reset` uni tozalaydi.
 
 1. `.env`ga `TELEGRAM_BOT_TOKEN` qiymatini yozing. Mini App tugmasi kerak bo‘lsa, `TELEGRAM_MINI_APP_URL` (faqat HTTPS) ham qo‘shing.
 2. PATH’da Node.js va FFmpeg bo‘lishi kerak. Ovoz modellari `frontend/speech-assets/assets/stt` va `.../tts` papkalarida turadi (repoda yo‘q, o‘lchami katta).
-3. Gapiring TTS uchun `gapiring` Python paketi o‘rnatilgan bo‘lishi kerak (`pyproject.toml`ga kiritilmagan, qo‘lda o‘rnatiladi).
-4. Ishga tushirish: `uv run --no-project -m app.modules.bot`
+3. Gapiring TTS paketi: `uv sync --group voice`.
+4. Ishga tushirish: `uv run --group voice python -m app.modules.bot`
+
+Ovoz modellari yoki FFmpeg topilmasa, bot faqat matn bilan ishlayveradi.
 
 | Fayl | Nima qiladi? |
 | --- | --- |

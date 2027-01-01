@@ -1,3 +1,4 @@
+import { lacksUzbekVoice } from "../speech/browser-synthesizer";
 import type { VoiceState } from "../speech/voice-conversation";
 
 function statusText(state: VoiceState): string {
@@ -27,6 +28,9 @@ export function VoicePanel({ state }: { state: VoiceState }) {
         <p className="voice-status">
           <strong>{state.mode === "call" ? "Qo‘ng‘iroq" : "Ovozli xabar"}</strong> · {statusText(state)}
         </p>
+        {state.phase === "speaking" && lacksUzbekVoice() ? (
+          <p className="voice-transcript">Qurilmada o‘zbekcha ovoz topilmadi, talaffuz buzilishi mumkin.</p>
+        ) : null}
         {state.transcript ? <p className="voice-transcript">“{state.transcript}”</p> : null}
       </div>
     </div>

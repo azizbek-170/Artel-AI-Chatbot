@@ -1,0 +1,6 @@
+# Caddy HTTPS sertifikatini o‘zi oladi va X-Forwarded-For’ni haqiqiy IP bilan yozadi.
+{$DOMAIN:localhost} {
+	reverse_proxy web:3000 {
+		flush_interval -1
+	}
+}

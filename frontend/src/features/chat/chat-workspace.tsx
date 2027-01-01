@@ -2,6 +2,7 @@
 
 import { ArrowUp, Mic, Phone, PhoneOff, Plus, Sparkles, Square, X } from "lucide-react";
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { ASK_EVENT } from "./ask-event";
 import { ChatLog } from "./chat-log";
 import { QUESTION_MAX_LENGTH } from "./contract";
 import { useVoice } from "../speech/use-voice";
@@ -39,6 +40,18 @@ export function ChatWorkspace() {
     const log = transcript.current;
     if (open && log && turns.length) log.scrollTop = log.scrollHeight;
   }, [open, turns]);
+
+  // Katalogdagi “Shu haqda so‘rash” tugmasi chatni tayyor savol bilan ochadi.
+  useEffect(() => {
+    function onAsk(event: Event) {
+      if (!dialog.current?.open) dialog.current?.showModal();
+      setOpen(true);
+      setDraft((event as CustomEvent<string>).detail);
+      input.current?.focus();
+    }
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

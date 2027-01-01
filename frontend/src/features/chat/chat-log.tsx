@@ -3,6 +3,8 @@ import { AnswerSources } from "./answer-sources";
 import { QuickQuestions } from "./quick-questions";
 import type { Turn } from "./use-chat";
 
+const SHOW_TOKEN_USAGE = process.env.NEXT_PUBLIC_SHOW_TOKEN_USAGE === "1";
+
 type ReplyActions = {
   isPending: boolean;
   onRetry: (turn: Turn) => void;
@@ -15,7 +17,14 @@ function AssistantReply({
 }: ReplyActions & { turn: Turn }) {
   const reply = turn.reply;
   if (reply.kind === "pending") {
-    return <p className="pending">Javob qidirilyapti…</p>;
+    return reply.text ? (
+      <div className="reply-body">
+        <p className="reply-label">Yordamchi</p>
+        <p className="answer-text">{reply.text}</p>
+      </div>
+    ) : (
+      <p className="pending">Javob qidirilyapti…</p>
+    );
   }
 
   if (reply.kind === "error") {
@@ -41,17 +50,17 @@ function AssistantReply({
       <p className="reply-label">Yordamchi</p>
       <p className="answer-text">{answer.answer}</p>
       <AnswerSources sources={answer.sources} />
-      {answer.usage ? (
-        <details className="token-usage">
-          <summary>Token sarfi</summary>
-          <p>Kirish (kontekst) — {answer.usage.input_tokens.toLocaleString("uz-UZ")} token</p>
-          <p>Model javobi — {answer.usage.output_tokens.toLocaleString("uz-UZ")} token</p>
-          <p>Jami — {answer.usage.total_tokens.toLocaleString("uz-UZ")} token</p>
-          <small>Qayta urinish bo‘lsa, uning tokenlari ham hisobga kiradi.</small>
-        </details>
-      ) : (
-        <p className="token-unavailable">Token sarfi ma’lumoti mavjud emas.</p>
-      )}
+      {SHOW_TOKEN_USAGE && (answer.usage ? (
+          <details className="token-usage">
+            <summary>Token sarfi</summary>
+            <p>Kirish (kontekst) — {answer.usage.input_tokens.toLocaleString("uz-UZ")} token</p>
+            <p>Model javobi — {answer.usage.output_tokens.toLocaleString("uz-UZ")} token</p>
+            <p>Jami — {answer.usage.total_tokens.toLocaleString("uz-UZ")} token</p>
+            <small>Qayta urinish bo‘lsa, uning tokenlari ham hisobga kiradi.</small>
+          </details>
+        ) : (
+          <p className="token-unavailable">Token sarfi ma’lumoti mavjud emas.</p>
+        ))}
     </div>
   );
 }

@@ -1,0 +1,4 @@
+node_modules
+.next
+speech-assets
+.env*

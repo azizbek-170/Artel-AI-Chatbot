@@ -1,0 +1,32 @@
+# Faqat Caddy tashqariga ochiq: FastAPI va Next.js portlari ichki tarmoqda qoladi.
+services:
+  api:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8013/health')"]
+      interval: 30s
+  web:
+    build:
+      context: ./frontend
+      args:
+        SITE_URL: https://${DOMAIN:-localhost}
+    environment:
+      CHATBOT_API_URL: http://api:8013
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  proxy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web]
+    restart: unless-stopped
+volumes:
+  caddy_data:

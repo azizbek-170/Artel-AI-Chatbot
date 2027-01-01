@@ -1,6 +1,8 @@
 import { askBackend, questionSchema } from "@/features/chat/ask-backend";
+import { createRateLimiter } from "@/features/chat/rate-limit";
 
 const HEADERS = { "Cache-Control": "no-store" };
+const retryAfter = createRateLimiter(Number(process.env.RATE_LIMIT_PER_IP) || 15);
 
 export async function POST(request: Request) {
   const contentType = request.headers
@@ -24,6 +26,17 @@ export async function POST(request: Request) {
     );
   }
 
+  // Oxirgi qiymatni ishonchli reverse proxy qo‘shadi; proxy’siz bu sarlavhani soxtalashtirish
+  // mumkin, shuning uchun backend’da umumiy limit ham bor.
+  const ip = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
+  const wait = retryAfter(ip);
+  if (wait) {
+    return Response.json(
+      { error: "too_many_requests" },
+      { status: 429, headers: { ...HEADERS, "Retry-After": String(wait) } },
+    );
+  }
+
   const result = await askBackend(question.data.question, question.data.history, request.signal);
   if (!result.ok) {
     return Response.json(
@@ -32,5 +45,7 @@ export async function POST(request: Request) {
     );
   }
 
-  return Response.json(result.answer, { headers: HEADERS });
+  return new Response(result.body, {
+    headers: { ...HEADERS, "Content-Type": "application/x-ndjson", "X-Accel-Buffering": "no" },
+  });
 }
